@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz — Architettura dei Calcolatori</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root{
+    --bg:#0c1015;
+    --surface:#141a22;
+    --surface-2:#1b232d;
+    --line:#2a3542;
+    --text:#e7ecf1;
+    --text-dim:#8b98a6;
+    --d1:#7ee787; --d1-dim:#1e3324;
+    --d2:#58a6ff; --d2-dim:#17293f;
+    --d3:#f0883e; --d3-dim:#3a2712;
+    --d4:#d2a8ff; --d4-dim:#2c2140;
+    --wrong:#e2665a; --wrong-dim:#3a1e1c;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    line-height:1.55;
+    padding:0 0 6rem;
+  }
+
+  .wrap{max-width:820px;margin:0 auto;padding:2.5rem 1.5rem 0;}
+
+  header{margin-bottom:1.6rem;}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.12em;
+    color:var(--text-dim);
+    text-transform:uppercase;
+    margin:0 0 .5rem;
+  }
+  h1{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:24px;
+    margin:0 0 .6rem;
+    letter-spacing:-.01em;
+  }
+  .lede{color:var(--text-dim);font-size:14.5px;max-width:62ch;margin:0;}
+
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;
+    margin:1.1rem 0 1.5rem;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .legend i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+
+  nav.catnav{
+    display:flex;flex-wrap:wrap;gap:6px;
+    margin-bottom:1.6rem;
+  }
+  nav.catnav a{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11.5px;
+    color:var(--text-dim);
+    text-decoration:none;
+    background:var(--surface);
+    border:1px solid var(--line);
+    padding:5px 9px;
+    border-radius:6px;
+    white-space:nowrap;
+  }
+  nav.catnav a:hover{border-color:var(--text-dim);color:var(--text);}
+  nav.catnav a .frac{color:var(--text);font-weight:600;}
+
+  .scorebar{
+    display:flex;
+    gap:14px;
+    margin-bottom:2.2rem;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .score-total{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .score-total span{color:var(--text-dim);font-weight:400;}
+  .track{flex:1;min-width:160px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;}
+  .track-fill{height:100%;background:var(--d1);width:0%;}
+  .reset-btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    background:none;
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .reset-btn:hover{border-color:var(--text-dim);color:var(--text);}
+
+  section.cat{margin-bottom:2.6rem;scroll-margin-top:1.5rem;}
+  .cat-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:.3rem;
+    border-bottom:1px solid var(--line);
+    padding-bottom:.7rem;
+  }
+  .cat-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:5px;
+    background:var(--surface-2);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+  }
+  .cat-title{font-size:17px;font-weight:600;margin:0;}
+  .cat-meta{font-size:12.5px;color:var(--text-dim);margin:0 0 1.1rem;}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .q-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;}
+  .q-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    color:var(--text-dim);
+    padding-top:2px;
+    white-space:nowrap;
+  }
+  .q-text{font-size:15px;font-weight:500;}
+  .diff-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    font-weight:600;
+    padding:2px 8px;
+    border-radius:999px;
+    margin:0 0 10px 30px;
+  }
+
+  .options{display:flex;flex-direction:column;gap:7px;}
+  .opt{
+    text-align:left;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    padding:9px 12px;
+    border-radius:7px;
+    font-size:14px;
+    font-family:'IBM Plex Sans',sans-serif;
+    cursor:pointer;
+    display:flex;
+    gap:9px;
+  }
+  .opt:hover:not(:disabled){border-color:var(--text-dim);}
+  .opt:disabled{cursor:default;}
+  .opt .letter{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--text-dim);
+    font-weight:600;
+  }
+  .opt.pick-correct{border-color:var(--d1);background:var(--d1-dim);}
+  .opt.pick-correct .letter{color:var(--d1);}
+  .opt.pick-wrong{border-color:var(--wrong);background:var(--wrong-dim);}
+  .opt.pick-wrong .letter{color:var(--wrong);}
+  .opt.reveal-correct{border-color:var(--d1);}
+
+  .explain{
+    margin-top:10px;
+    font-size:13.5px;
+    color:var(--text-dim);
+    border-left:2px solid var(--line);
+    padding-left:10px;
+    display:none;
+  }
+  .explain.show{display:block;}
+  .explain b{color:var(--text);font-weight:600;}
+
+  footer{
+    max-width:820px;margin:0 auto;padding:1rem 1.5rem 0;
+    font-size:12px;color:var(--text-dim);
+    font-family:'IBM Plex Mono',monospace;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Ripasso · Architettura dei calcolatori</p>
+    <h1>Quiz per argomento, difficoltà crescente</h1>
+    <p class="lede">11 categorie, ognuna con domande ordinate dalla più semplice alla più complessa. Le ultime di ogni categoria richiedono più passaggi logici (calcoli, conversioni, tracciamenti), ma restano risolvibili applicando quanto visto nelle slide.</p>
+    <div class="legend">
+      <span><i style="background:var(--d1)"></i>facile</span>
+      <span><i style="background:var(--d2)"></i>media</span>
+      <span><i style="background:var(--d3)"></i>difficile</span>
+      <span><i style="background:var(--d4)"></i>molto difficile</span>
+    </div>
+  </header>
+
+  <nav class="catnav" id="catnav"></nav>
+
+  <div class="scorebar">
+    <div class="score-total" id="scoreTotal">0<span>/78 corrette</span></div>
+    <div class="track"><div class="track-fill" id="trackFill"></div></div>
+    <button class="reset-btn" id="resetBtn">ricomincia</button>
+  </div>
+
+  <div id="cats"></div>
+</div>
+<footer>Riassunti_slide_completi.pdf — Architettura, appunti universitari</footer>
+
+<script>
+const DIFF = {
+  1:{label:"facile", varc:"--d1", varcd:"--d1-dim"},
+  2:{label:"media", varc:"--d2", varcd:"--d2-dim"},
+  3:{label:"difficile", varc:"--d3", varcd:"--d3-dim"},
+  4:{label:"molto difficile", varc:"--d4", varcd:"--d4-dim"}
+};
+
+const DATA = [
+  {
+    id:"algo", code:"A", title:"Algoritmi e teoria della computazione",
+    meta:"Definizione di algoritmo, macchina di Turing, macchina di Von Neumann, problema della fermata",
+    questions:[
+      {d:1, q:"Secondo la definizione alternativa vista a lezione, un algoritmo è equivalente a...",
+       o:["Una rete neurale","Una macchina di Turing oppure un programma della macchina di Von Neumann","Un compilatore","Un sistema operativo"], c:1,
+       e:"L'algoritmo può essere definito come una macchina di Turing o, equivalentemente, come un programma della macchina di Von Neumann."},
+      {d:1, q:"Una macchina di Turing universale è in grado di...",
+       o:["Eseguire solo un tipo di calcolo","Simulare qualsiasi altra macchina di Turing","Sostituire fisicamente la CPU","Funzionare solo con numeri binari"], c:1,
+       e:"La mdT universale è definita come quella in grado di calcolare tutte le funzioni calcolabili da ogni singola macchina di Turing."},
+      {d:2, q:"Quali sono le componenti fondamentali di una macchina di Turing?",
+       o:["Nastro, testina, unità di calcolo/controllo/logica","CPU, RAM, bus","Registri, ALU, unità di controllo","Compilatore, assemblatore, linker"], c:0,
+       e:"La mdT è composta da un nastro, una testina (lettura/scrittura), un'unità di calcolo, una di controllo e una di logica."},
+      {d:2, q:"Come si formula in breve il problema della fermata (Halting Problem)?",
+       o:["Stabilire se un programma userà più memoria del previsto","Determinare se un programma, con un dato input, si fermerà o girerà per sempre","Calcolare il tempo massimo di esecuzione di un algoritmo","Verificare se un algoritmo è scritto in linguaggio ad alto livello"], c:1,
+       e:"Formulato da Turing nel 1936: non esiste un algoritmo generale che decida se un programma termina o meno."},
+      {d:3, q:"Su cosa si basa la dimostrazione dell'indecidibilità del problema della fermata?",
+       o:["Su un argomento induttivo su tutte le macchine di Turing","Su un argomento autocontraddittorio, simile al paradosso del mentitore","Su un limite fisico di memoria","Su una dimostrazione empirica sperimentale"], c:1,
+       e:"Turing costruisce un programma che si contraddice se applicato a se stesso, dimostrando che nessun H universale può esistere."},
+      {d:3, q:"Perché le funzioni parziali sono importanti nelle macchine di Turing universali?",
+       o:["Perché rappresentano solo le computazioni che terminano con successo","Perché permettono di rappresentare anche le computazioni che non termineranno mai, necessarie per simulare qualsiasi mdT","Perché velocizzano il calcolo","Perché riducono lo spazio di memoria necessario"], c:1,
+       e:"Usare funzioni parziali permette alla macchina universale di simulare anche le mdT che non forniscono output, cioè che non terminano."},
+      {d:4, q:"Secondo la Tesi di Turing, quale relazione lega funzione calcolabile con algoritmo e macchina di Turing?",
+       o:["Ogni funzione parziale calcolabile con un algoritmo è calcolabile da una macchina di Turing","Solo alcune funzioni calcolabili con un algoritmo sono calcolabili da una mdT","Le mdT possono calcolare più funzioni di quante un algoritmo possa definire","La Tesi di Turing riguarda solo i numeri interi"], c:0,
+       e:"La Tesi di Turing afferma l'equivalenza tra funzione calcolabile con un algoritmo e funzione calcolabile da una macchina di Turing."}
+    ]
+  },
+  {
+    id:"mem", code:"B", title:"Architettura di base e memoria",
+    meta:"RAM, ROM, BIOS, SRAM vs DRAM, cache, spazio di indirizzamento",
+    questions:[
+      {d:1, q:"Qual è il ruolo della memoria centrale in un calcolatore?",
+       o:["Solo eseguire calcoli aritmetici","Depositare dati e istruzioni da eseguire","Gestire l'alimentazione","Convertire segnali analogici in digitali"], c:1,
+       e:"La memoria centrale è il deposito di dati e istruzioni che verranno eseguiti dal processore."},
+      {d:1, q:"Perché la ROM viene usata per il BIOS?",
+       o:["È più veloce della RAM","Mantiene il contenuto anche senza alimentazione","È più economica","Ha capacità maggiore"], c:1,
+       e:"La ROM consente alle celle di mantenere il contenuto anche in assenza di alimentazione: necessario per il bootstrap."},
+      {d:2, q:"Qual è la differenza principale tra SRAM e DRAM?",
+       o:["La SRAM usa flip-flop ed è più veloce ma costosa; la DRAM usa microcondensatori, è più lenta ma economica","La DRAM è usata solo per la cache","La SRAM deve essere rinfrescata periodicamente, la DRAM no","Non c'è differenza, sono sinonimi"], c:0,
+       e:"SRAM = tecnologia flip-flop, veloce ma costosa (usata in cache). DRAM = microcondensatori, richiede refresh, più economica."},
+      {d:2, q:"Cosa succede in caso di 'cache miss'?",
+       o:["Il dato viene comunque trovato istantaneamente","Si accede alla memoria e si carica una nuova linea di cache","Il processore si blocca definitivamente","Viene generato un errore di trabocco"], c:1,
+       e:"In caso di miss si accede alla memoria centrale e si carica una nuova linea di cache, sovrascrivendo quella meno utilizzata."},
+      {d:3, q:"Quali sono i tre livelli di cache nei calcolatori moderni, in ordine di vicinanza al processore?",
+       o:["L1 interno al processore, L2 collegato al processore, L3 sulla scheda madre","L1 sulla MB, L2 interno, L3 esterno","Esiste un solo livello di cache","L1, L2, L3 sono tutti sulla RAM"], c:0,
+       e:"I tre livelli sono: interno al processore (L1), collegato al processore (L2), sulla MB (L3)."},
+      {d:3, q:"A cosa serve la coda di prefetch nei processori?",
+       o:["A memorizzare byte successivi a quello letto, riducendo gli accessi ripetuti alla memoria","A prevedere l'esito dei salti condizionati","A gestire gli interrupt asincroni","A convertire istruzioni CISC in RISC"], c:0,
+       e:"Il buffer di prefetch memorizza i successivi 6-8 byte dopo quello letto, aumentando il parallelismo con un solo accesso alla memoria."},
+      {d:4, q:"Con un address bus a 20 linee, quanti byte di memoria sono indirizzabili?",
+       o:["1 KB","20 KB","1 MB","1 GB"], c:2,
+       e:"2²⁰ = 1.048.576 byte = 1 MB indirizzabile."}
+    ]
+  },
+  {
+    id:"bus", code:"C", title:"Bus e Input/Output",
+    meta:"ABus, DBus, CBus, porte di I/O, interrupt, DMA, PCI",
+    questions:[
+      {d:1, q:"Quali sono le tre componenti principali del bus di sistema?",
+       o:["CPU, RAM, ROM","ABus, DBus, CBus","North Bridge, South Bridge, Chipset","IF, ID, EX"], c:1,
+       e:"Il bus è diviso in Address Bus, Data Bus e Control Bus."},
+      {d:1, q:"Cosa rappresenta una 'porta di I/O'?",
+       o:["Un range di indirizzi riservato ad una periferica","Un tipo di cavo USB","Un registro della CPU","Un tipo di RAM"], c:0,
+       e:"Ogni periferica di input/output possiede un proprio range di indirizzi riservato, chiamato porta di I/O."},
+      {d:2, q:"Cosa determinano rispettivamente l'ampiezza dell'ABus e del DBus?",
+       o:["ABus → velocità di clock; DBus → consumo energetico","ABus → spazio di indirizzamento; DBus → grado di parallelismo","Sono equivalenti e determinano la stessa cosa","ABus → numero di periferiche; DBus → numero di core"], c:1,
+       e:"L'ABus determina la memoria raggiungibile (spazio di indirizzamento); il DBus determina quanti dati si trasferiscono per operazione."},
+      {d:2, q:"A cosa serve la tecnologia DMA (Direct Memory Access)?",
+       o:["A trasferire dati tra periferica e memoria senza occupare il processore","A velocizzare il clock del bus","A gestire solo le interruzioni software","A convertire segnali analogici in digitali"], c:0,
+       e:"Il DMA permette il trasferimento diretto di dati tra I/O e memoria, liberando il processore da questo compito."},
+      {d:3, q:"Cosa ha introdotto lo standard PCI rispetto alla configurazione manuale precedente?",
+       o:["La necessità di ponticelli hardware per ogni scheda","Una tecnologia plug & play che assegna automaticamente canali e linee","L'eliminazione totale del bus di sistema","Un nuovo tipo di RAM"], c:1,
+       e:"Con il PCI il BIOS, il SO e il firmware stabiliscono automaticamente all'avvio canali e linee per ogni scheda, eliminando conflitti."},
+      {d:4, q:"Se il bus dati (DBus) ha 64 linee, quanti byte può trasferire in una singola operazione?",
+       o:["8 byte","4 byte","64 byte","16 byte"], c:0,
+       e:"64 bit / 8 = 8 byte trasferibili in una singola operazione di bus."}
+    ]
+  },
+  {
+    id:"cpu", code:"D", title:"Processore, ciclo di esecuzione, RISC vs CISC",
+    meta:"Fetch-decode-execute-store, differenze RISC/CISC, notazione RTN",
+    questions:[
+      {d:1, q:"Cosa significa RISC?",
+       o:["Rapid Instruction Set Computer","Reduced Instruction Set Computer","Real Instruction Set Code","Register Instruction Set Computer"], c:1,
+       e:"RISC = Reduced Instruction Set Computer, set di istruzioni ridotto e non interpretato."},
+      {d:1, q:"A cosa serve il Program Counter (PC)?",
+       o:["Contare il numero di istruzioni eseguite","Contenere l'indirizzo dell'istruzione da eseguire","Contenere il risultato dell'ALU","Gestire gli interrupt"], c:1,
+       e:"Il PC è la locazione di memoria che contiene l'indirizzo dell'istruzione da eseguire."},
+      {d:2, q:"Metti in ordine corretto le 4 fasi del ciclo del processore:",
+       o:["Decode → Fetch → Store → Execute","Fetch → Decode → Execute → Store","Execute → Fetch → Decode → Store","Fetch → Execute → Decode → Store"], c:1,
+       e:"Il ciclo è Fetch (preleva), Decode (decodifica), Execute (esegue), Store (salva il risultato)."},
+      {d:2, q:"Qual è una differenza chiave tra RISC e CISC riguardo agli operandi delle istruzioni aritmetiche?",
+       o:["Nei RISC gli operandi devono trovarsi nei registri, nei CISC possono trovarsi anche in memoria","Nei CISC gli operandi sono sempre immediati","Nei RISC non esistono operandi","Non c'è alcuna differenza"], c:0,
+       e:"Nei RISC le operazioni aritmetiche/logiche operano solo su registri; nei CISC gli operandi possono trovarsi anche in memoria."},
+      {d:3, q:"Perché il pipelining è più complesso nei CISC rispetto ai RISC?",
+       o:["Perché il CISC ha meno registri","Perché le istruzioni CISC hanno codifica complessa e lunghezza variabile; i processori moderni (es. i7) le convertono in micro-operazioni stile RISC","Perché il CISC non ha una ALU dedicata","Perché il CISC non usa il program counter"], c:1,
+       e:"I processori i7 convertono dinamicamente le istruzioni CISC in micro-operazioni RISC, eseguite in una pipeline a 14 stadi con emissione multipla."},
+      {d:3, q:"Da cosa è causato il bottleneck tipico nei processori CISC?",
+       o:["Il tempo di decodifica di istruzioni lunghe supera la capacità di trasporto del bus, che ha clock più basso","Dalla mancanza di registri","Dalla presenza di troppa cache","Dall'assenza dell'ALU"], c:0,
+       e:"Se il tempo di processing Δp supera il tempo di trasporto sul bus Δb, la CPU deve attendere che il bus si liberi."},
+      {d:4, q:"Per l'istruzione 'Load R5, X(R7)', qual è la sequenza corretta dei passi di esecuzione secondo la notazione RTN?",
+       o:["Prelievo+incremento PC → Decodifica e lettura R7 → Calcolo indirizzo effettivo → Lettura operando da memoria → Caricamento in R5","Decodifica → Prelievo → Calcolo indirizzo → Caricamento → Lettura","Calcolo indirizzo → Prelievo → Lettura → Decodifica → Caricamento","Prelievo → Caricamento → Decodifica → Lettura → Calcolo indirizzo"], c:0,
+       e:"Sequenza corretta: prelievo/incremento PC, decodifica e lettura R7, calcolo indirizzo effettivo, lettura operando, caricamento in R5."}
+    ]
+  },
+  {
+    id:"pipe", code:"E", title:"Pipeline, prestazioni, superscalarità",
+    meta:"Stadi IF/ID/EX/MEM/WB, forwarding, branch prediction, throughput, esecuzione fuori ordine",
+    questions:[
+      {d:1, q:"Quali sono i 5 stadi classici di una pipeline RISC?",
+       o:["IF, ID, EX, MEM, WB","Fetch, Load, Store, Branch, Halt","Decode, Fetch, ALU, Cache, Register","Init, Run, Wait, Store, End"], c:0,
+       e:"Instruction Fetch, Instruction Decode, Execution, Memory, Write Back."},
+      {d:1, q:"A cosa si ispira concettualmente la tecnica del pipelining?",
+       o:["Alla catena di montaggio, eseguendo più istruzioni in fasi sovrapposte","Alla ricorsione nei linguaggi di programmazione","Alla compressione dei dati","Al multitasking del sistema operativo"], c:0,
+       e:"Il pipelining riprende il concetto di catena di montaggio: si avvia una nuova istruzione prima che la precedente sia completata."},
+      {d:2, q:"'Add R2,R3,#100' seguita da 'Subtract R9,R2,#30' in pipeline: perché serve forwarding/attesa?",
+       o:["Entrambe usano R2: Subtract necessita del risultato di Add non ancora scritto nel banco registri (dipendenza di dato)","Perché occupano la stessa locazione di memoria","Perché entrambe sono istruzioni di salto","Perché il bus è occupato da un cache miss"], c:0,
+       e:"È il classico esempio di dipendenza di dato: R2 è destinazione di Add e sorgente di Subtract."},
+      {d:2, q:"A cosa serve il 'forwarding' (inoltro degli operandi) nella pipeline?",
+       o:["Ad anticipare il fetch delle istruzioni successive","A rendere disponibile un risultato ad un'istruzione successiva prima che sia scritto nel registro, evitando stalli","A prevedere l'esito dei salti condizionati","A gestire i cache miss"], c:1,
+       e:"Il forwarding inoltra il risultato di un'ALU direttamente all'istruzione successiva, senza aspettare la scrittura nel registro permanente."},
+      {d:3, q:"Nella predizione dinamica dei salti, da cosa dipende la previsione?",
+       o:["Da un'analisi statica del codice fatta dal compilatore","Dal comportamento storico/statistico dei salti precedenti","Solo dalla direzione del salto (avanti o indietro)","Dalla frequenza di clock del processore"], c:1,
+       e:"La predizione dinamica usa tabelle che tengono conto dello storico dei salti per stimare se un salto verrà preso."},
+      {d:3, q:"Nella formula Pp = R/(S+δdato+δsalto+δmiss), cosa rappresenta S?",
+       o:["La frequenza di clock del processore","Il numero medio di cicli di clock per istruzione senza conflitti","Il numero di stadi della pipeline","Il ritardo dovuto ai salti"], c:1,
+       e:"S è il numero medio di cicli per istruzione in assenza di conflitti; i termini δ aggiungono il costo dei vari conflitti."},
+      {d:3, q:"A cosa serve il 'buffer di riordino' (reorder buffer) nei processori superscalari?",
+       o:["A memorizzare le istruzioni in attesa di essere decodificate","A garantire che i risultati vengano scritti nei registri nell'ordine originale di prelievo, anche se eseguiti fuori ordine","A prevedere i salti condizionati","A gestire il refresh della DRAM"], c:1,
+       e:"L'unità di commitment usa il buffer di riordino per rispettare l'ordine di prelievo nonostante l'esecuzione fuori ordine."},
+      {d:4, q:"Pipeline a 5 stadi, una istruzione entra ogni ciclo dal ciclo 1: quante sono completate al ciclo 9?",
+       o:["9","5","4","1"], c:1,
+       e:"La prima istruzione completa al ciclo 5; l'istruzione k completa al ciclo 4+k. Al ciclo 9: k=5 → 5 istruzioni completate."},
+      {d:4, q:"Nel salto differito, cosa inserisce il compilatore se non trova istruzioni utili da eseguire subito dopo il salto?",
+       o:["Istruzioni NOP","Ripete l'ultima istruzione","Genera un errore di compilazione","Salta due volte"], c:0,
+       e:"Se il compilatore non trova istruzioni valide da riordinare dopo il salto, inserisce delle NOP."}
+    ]
+  },
+  {
+    id:"num", code:"F", title:"Rappresentazione numerica",
+    meta:"Sistemi posizionali, conversioni, complemento a due, virgola mobile IEEE 754",
+    questions:[
+      {d:1, q:"In un sistema di numerazione posizionale, da cosa dipende il valore di una cifra?",
+       o:["Dalla sua posizione (moltiplicata per una potenza della base)","Solo dal simbolo usato","Dal colore della cifra","Dalla lunghezza totale del numero"], c:0,
+       e:"In un sistema posizionale, il valore di una cifra è dato dal simbolo moltiplicato per la base elevata alla posizione."},
+      {d:1, q:"Converti 45 (decimale) in binario con il metodo delle divisioni successive. Qual è il risultato?",
+       o:["101101","101011","110101","100101"], c:0,
+       e:"45 = 32+8+4+1 = 101101 (divisioni successive per 2: resti letti da destra a sinistra)."},
+      {d:2, q:"A cosa serve il complemento a due?",
+       o:["Rappresentare numeri interi con segno permettendo somma/sottrazione con lo stesso circuito","Comprimere i dati in memoria","Velocizzare gli accessi alla cache","Correggere errori di trasmissione sul bus"], c:0,
+       e:"Il complemento a due è lo standard per rappresentare interi relativi, unificando addizione e sottrazione nello stesso addizionatore."},
+      {d:2, q:"Rappresenta il numero -13 in complemento a due su 8 bit.",
+       o:["11110011","11110010","10001101","11101101"], c:0,
+       e:"13 = 00001101 → complemento a 1: 11110010 → +1 = 11110011."},
+      {d:3, q:"In complemento a 2 su 4 bit, quanto vale 5 + (-3)? C'è overflow?",
+       o:["2, nessun overflow (addendi con segni discordi)","-2, overflow presente","2, overflow presente","8, nessun overflow"], c:0,
+       e:"0101 + 1101 = 10010 → scartando il riporto: 0010 = 2. Overflow impossibile quando gli addendi hanno segno discorde."},
+      {d:3, q:"Nello standard IEEE 754 a 32 bit, come sono suddivisi i bit?",
+       o:["1 segno, 8 esponente, 23 mantissa","1 segno, 11 esponente, 20 mantissa","2 segno, 7 esponente, 23 mantissa","1 segno, 23 esponente, 8 mantissa"], c:0,
+       e:"32 bit totali: 1 bit segno, 8 bit esponente (eccesso 127), 23 bit mantissa."},
+      {d:4, q:"In quale caso si verifica overflow sommando due numeri in complemento a due?",
+       o:["Quando i due addendi sono discordi di segno","Quando i due addendi sono concordi di segno e il segno del risultato è diverso dal loro","Sempre, indipendentemente dai segni","Solo quando si sottrae, mai quando si somma"], c:1,
+       e:"Il trabocco avviene solo se gli addendi sono concordi di segno e il risultato ha segno diverso da entrambi."},
+      {d:4, q:"Nell'algoritmo di addizione/sottrazione algebrica in virgola mobile, qual è il primo passo?",
+       o:["Scegliere il numero con esponente minore e shiftare la sua mantissa a destra della differenza degli esponenti","Sommare direttamente le mantisse senza allineamento","Normalizzare subito il risultato","Sottrarre 127 dagli esponenti"], c:0,
+       e:"Prima si allineano gli esponenti shiftando la mantissa del numero con esponente minore, poi si sommano i fattori interi."}
+    ]
+  },
+  {
+    id:"bool", code:"G", title:"Algebra booleana e reti combinatorie",
+    meta:"OR/AND/NOT, minitermini, forme canoniche, Karnaugh, XOR",
+    questions:[
+      {d:1, q:"Quali sono le tre funzioni logiche fondamentali dell'algebra booleana?",
+       o:["AND, XOR, NAND","OR, AND, NOT","NOR, NAND, XOR","SOP, POS, KMAP"], c:1,
+       e:"Somma logica (OR), prodotto logico (AND), complementazione (NOT)."},
+      {d:1, q:"Perché NAND e NOR sono dette porte 'universali'?",
+       o:["Sono le più veloci in assoluto","Con esse si può realizzare qualsiasi funzione combinatoria","Consumano meno energia delle altre porte","Sono presenti in ogni chipset"], c:1,
+       e:"Qualsiasi funzione combinatoria è realizzabile con reti logiche di soli NAND o soli NOR."},
+      {d:2, q:"Cosa rappresenta un 'minitermine' in una funzione logica a n variabili?",
+       o:["Una configurazione per cui la funzione vale 0","Una configurazione per cui la funzione vale 1","Un termine sempre vero indipendentemente dagli ingressi","Il numero minimo di porte necessarie"], c:1,
+       e:"Il minitermine è una configurazione delle variabili per cui la funzione vale 1; la loro somma dà la funzione in prima forma canonica (SOP)."},
+      {d:2, q:"Cosa rappresenta una condizione di indifferenza (don't care, 'X') in una funzione logica?",
+       o:["Un valore delle variabili per cui la funzione non è definita, il cui valore può essere scelto per minimizzare l'espressione","Un errore nella tabella di verità","Un valore che è sempre 1","Un valore che è sempre 0"], c:0,
+       e:"Le combinazioni di indifferenza non sono definite dalla funzione: il loro valore si sceglie per ottenere la forma minima."},
+      {d:3, q:"Semplificando x̄1x̄2x̄3 + x̄1x̄2x3 con la legge del complemento, cosa si ottiene?",
+       o:["x̄1x̄2","x1x2","x̄3","x1+x2"], c:0,
+       e:"x̄1x̄2(x̄3+x3) → il termine (x̄3+x3) vale sempre 1 per la legge del complemento → resta x̄1x̄2."},
+      {d:3, q:"Una funzione a 3 variabili (x1,x2,x3) vale 1 per i minitermini {1,3,5,7}. Qual è la forma minima?",
+       o:["f = x3","f = x1","f = x1+x2","f = x1x2x3"], c:0,
+       e:"1=001, 3=011, 5=101, 7=111: in tutte queste configurazioni x3=1, e sono tutte quelle in cui x3=1 → f = x3."},
+      {d:4, q:"Nella mappa di Karnaugh, come devono essere ordinate le caselle adiacenti orizzontalmente/verticalmente?",
+       o:["In modo che differiscano per una sola variabile","In ordine numerico crescente sempre","In modo casuale, non importa l'ordine","In modo che differiscano per tutte le variabili"], c:0,
+       e:"Le caselle adiacenti nella mappa devono differire per una sola variabile, per permettere il raggruppamento geometrico."},
+      {d:4, q:"Come si esprime la funzione XOR (x1⊕x2) in forma SOP?",
+       o:["x̄1x2 + x1x̄2","x1x2 + x̄1x̄2","x1 + x2","x̄1x̄2"], c:0,
+       e:"Il XOR vale 1 quando gli ingressi sono discordi: f = x̄1x2 + x1x̄2."}
+    ]
+  },
+  {
+    id:"arith", code:"H", title:"Circuiti aritmetici",
+    meta:"Full adder, ripple carry, carry look-ahead, moltiplicatore, algoritmo di Booth, divisione",
+    questions:[
+      {d:1, q:"Cosa prende in input e cosa restituisce in output un addizionatore completo (full adder)?",
+       o:["Prende 2 bit + riporto in entrata, restituisce somma e riporto in uscita","Prende solo 2 bit, restituisce solo la somma","Prende 4 bit, restituisce 1 bit","Prende un byte, restituisce un byte"], c:0,
+       e:"Il full adder somma due bit e un riporto in ingresso, dando in output somma e riporto in uscita."},
+      {d:1, q:"Come si ottiene un addizionatore capace di sommare numeri a n bit collegando dei full adder?",
+       o:["Collegando n full adder in modo da propagare il riporto (ripple carry adder)","Collegando n full adder in parallelo senza propagazione","Usando un solo full adder per tutti i bit","Non è possibile, serve un circuito diverso"], c:0,
+       e:"Il ripple carry adder collega n full adder propagando il riporto da uno stadio al successivo."},
+      {d:2, q:"Nell'algoritmo di Booth, come viene ricodificato il moltiplicatore?",
+       o:["Come somma diretta di tutti i suoi bit","Come somma e sottrazione di potenze di 2, riducendo il numero di addizioni","Convertendolo prima in virgola mobile","Estraendo solo i bit dispari"], c:1,
+       e:"Booth ricodifica sequenze di 1 come differenza di potenze di 2 (es. 0111 = 2³-2⁰), dimezzando le addizioni necessarie."},
+      {d:2, q:"Nell'addizionatore con anticipo di riporto, cosa rappresentano le funzioni Gi e Pi?",
+       o:["Gi = generazione (xi·yi), Pi = propagazione (xi+yi), calcolabili in parallelo in un solo ritardo di porta","Rappresentano il bit di segno e il trabocco","Sono i due registri di scorrimento del moltiplicatore","Rappresentano gli stadi della pipeline"], c:0,
+       e:"Gi e Pi dipendono solo dagli ingressi xi, yi e si calcolano tutti in parallelo in un solo ritardo di porta."},
+      {d:3, q:"In un Ripple Carry Adder a 8 bit, dopo quanti ritardi di porta (r) viene generato il riporto finale c8?",
+       o:["8r","16r","4r","2r"], c:1,
+       e:"In un RCA a n bit il riporto cn si genera dopo 2·n ritardi di porta: con n=8, 16r."},
+      {d:3, q:"Il circuito sequenziale per la divisione con ripristino è realizzato con...",
+       o:["Due shift register (A e Q) e un addizionatore a n+1 bit","Solo un addizionatore","Un solo registro a scorrimento","Una ALU dedicata separata dall'addizionatore"], c:0,
+       e:"La divisione con ripristino usa due registri a scorrimento (A e Q) e un addizionatore a n+1 bit."},
+      {d:4, q:"Nella moltiplicazione di numeri con segno (senza algoritmo di Booth), cosa si fa se il moltiplicatore è negativo?",
+       o:["Si effettua il complemento a due di moltiplicando e moltiplicatore, riportandosi al caso di moltiplicatore positivo","Si ignora il segno e si moltiplica normalmente","Si estende solo il segno del moltiplicatore","Non è possibile moltiplicare numeri negativi"], c:0,
+       e:"Se il moltiplicatore è negativo, si complementano a due entrambi gli operandi per ricondursi al caso con moltiplicatore positivo."}
+    ]
+  },
+  {
+    id:"ctrl", code:"I", title:"Struttura del processore e controllo",
+    meta:"ALU, banco registri, datapath, controllo cablato e microprogrammato",
+    questions:[
+      {d:1, q:"Quale tra questi NON è un componente base del processore descritto nel documento?",
+       o:["ALU","Banco dei registri","Generatore di indirizzi","Hard disk"], c:3,
+       e:"L'hard disk è memoria secondaria, non un componente interno del processore (ALU, circuiti di controllo, banco registri, PC/IR, generatore di indirizzi)."},
+      {d:1, q:"Cos'è il banco dei registri?",
+       o:["Una memoria piccola e velocissima con ingressi per due indirizzi di lettura e uno di scrittura","Un tipo di cache di terzo livello","Un registro speciale che conta i cicli di clock","La memoria principale del calcolatore"], c:0,
+       e:"Il banco dei registri è una memoria molto piccola e veloce, con due ingressi di lettura (A, B) e uno di scrittura (C)."},
+      {d:2, q:"Qual è la differenza tra controllo cablato e controllo microprogrammato?",
+       o:["Sono la stessa cosa con nomi diversi","Il cablato usa un contatore di stadi hardware fisso; il microprogrammato usa microistruzioni in una memoria di controllo, gestite da μPC","Il controllo cablato è usato solo nei CISC","Il controllo microprogrammato non gestisce i salti condizionati"], c:1,
+       e:"Nel controllo microprogrammato ogni passo è una microistruzione salvata in memoria di controllo; il registro μPC punta alla prossima da eseguire."},
+      {d:2, q:"A cosa serve il segnale MFC nella gestione dei ritardi di memoria?",
+       o:["Segnala che l'operazione di memoria richiesta si è conclusa, permettendo al circuito di controllo di proseguire","Avvia il refresh della DRAM","Gestisce solo gli interrupt esterni","Indica un errore di trabocco"], c:0,
+       e:"Il circuito di controllo interrompe l'esecuzione fintanto che MFC (memory function completed) non diventa 1."},
+      {d:3, q:"Perché nei processori CISC non è possibile un approccio a stadi come nei RISC?",
+       o:["Perché le istruzioni CISC possono occupare più di una parola di memoria","Perché il CISC non ha registri","Perché il CISC non usa un'ALU","Perché il CISC non ha un program counter"], c:0,
+       e:"Le istruzioni CISC possono occupare più parole: si usa un blocco di interconnessione (bus) invece di registri interstadio fissi."},
+      {d:4, q:"Quando il generatore di indirizzi delle microistruzioni carica sul μPC la prima istruzione di una microroutine?",
+       o:["All'inizio di ogni istruzione macchina, corrispondente all'istruzione letta su IR","Solo all'avvio del sistema (boot)","Ad ogni ciclo di clock indipendentemente dall'istruzione","Solo in caso di interrupt"], c:0,
+       e:"All'inizio di ogni istruzione macchina il generatore carica su μPC la prima microistruzione della microroutine corrispondente all'IR."}
+    ]
+  },
+  {
+    id:"asm", code:"J", title:"Assembly, ISA, indirizzamento, stack",
+    meta:"Assemblatore, linker, loader, modi di indirizzamento, pila, sottoprogrammi",
+    questions:[
+      {d:1, q:"Qual è la differenza tra linguaggio macchina e linguaggio assemblativo?",
+       o:["Il linguaggio macchina è in alfabeto binario, l'assemblativo è una rappresentazione simbolica leggibile dello stesso","Sono esattamente la stessa cosa","L'assemblativo è più veloce da eseguire","Il linguaggio macchina esiste solo nei CISC"], c:0,
+       e:"Il linguaggio macchina usa un alfabeto binario; l'assemblativo è una rappresentazione simbolica leggibile dello stesso linguaggio."},
+      {d:1, q:"Qual è il compito principale del loader?",
+       o:["Caricare il programma oggetto dalla memoria secondaria alla memoria centrale ed avviarne l'esecuzione","Tradurre il codice sorgente in linguaggio assembly","Collegare più file oggetto in uno unico","Ottimizzare il codice assembly"], c:0,
+       e:"Il loader legge lunghezza e locazione del programma, lo carica in memoria e salta alla prima istruzione."},
+      {d:2, q:"Nel modo di indirizzamento 'indiretto da registro', cosa contiene il registro indicato nell'istruzione?",
+       o:["Direttamente il valore dell'operando","L'indirizzo di memoria dove si trova l'operando","Il codice operativo dell'istruzione","Lo spiazzamento da sommare al PC"], c:1,
+       e:"Nel modo indiretto il registro contiene l'indirizzo di memoria dell'operando, non l'operando stesso."},
+      {d:2, q:"In un'architettura RISC, come si realizza tipicamente una push sullo stack?",
+       o:["Con una singola istruzione PUSH dedicata","Subtract SP,SP,#4 seguita da Store Rj,(SP)","Store Rj,(SP) seguita da Add SP,SP,#4","Load Rj,(SP) seguita da Subtract SP,SP,#4"], c:1,
+       e:"Prima si decrementa SP di una parola per puntare alla nuova cima, poi si scrive il valore."},
+      {d:3, q:"Qual è la differenza principale tra assemblatore e linker?",
+       o:["L'assemblatore traduce il sorgente in binario; il linker combina più file oggetto risolvendo i riferimenti a nomi esterni","Sono sinonimi dello stesso strumento","Il linker traduce il codice ad alto livello","L'assemblatore si occupa solo del debug"], c:0,
+       e:"L'assemblatore produce il file oggetto in binario; il linker combina più file oggetto e risolve i riferimenti esterni."},
+      {d:3, q:"Perché, in caso di sottoprogrammi annidati, è necessario salvare il contenuto di LINK_reg prima di una nuova chiamata (call)?",
+       o:["Perché LINK_reg viene sempre sovrascritto da Call e Return, e serve per recuperare l'indirizzo di rientro corretto di ciascuna chiamata","Perché LINK_reg contiene il codice operativo dell'istruzione","Perché altrimenti la ALU si blocca","Non è mai necessario salvarlo"], c:0,
+       e:"LINK_reg è usato sempre da Call e Return: senza salvarlo in pila si perderebbe l'indirizzo di rientro delle chiamate annidate."},
+      {d:4, q:"Nel modo di indirizzamento con indice e spiazzamento, come si ottiene l'indirizzo effettivo?",
+       o:["Sommando un valore costante (spiazzamento) al contenuto di un registro (indirizzo)","Moltiplicando due registri tra loro","Concatenando due registri","Sottraendo lo spiazzamento dal PC sempre"], c:0,
+       e:"L'indirizzo effettivo si ottiene sommando lo spiazzamento (valore costante) al contenuto del registro indicato."}
+    ]
+  },
+  {
+    id:"elet", code:"K", title:"Elettronica digitale",
+    meta:"Transistori, CMOS, porte logiche, fan-in/fan-out, porte tri-state",
+    questions:[
+      {d:1, q:"Che funzione svolgono i transistori nei circuiti digitali?",
+       o:["Fungono da interruttori, con stati di conduzione e interdizione","Immagazzinano dati permanentemente","Generano il clock di sistema","Convertono corrente alternata in continua"], c:0,
+       e:"I transistori sono componenti elettronici che, a seconda della tensione ricevuta, si trovano in conduzione o interdizione, come interruttori."},
+      {d:1, q:"Qual è il principale vantaggio del CMOS rispetto al solo NMOS?",
+       o:["Consumo energetico ridotto, perché non c'è mai continuità tra massa e alimentazione in stato stabile","Il CMOS è più economico da produrre","Il CMOS ha dimensioni maggiori quindi più affidabile","Il CMOS non richiede transistori PMOS"], c:0,
+       e:"Nel CMOS il comportamento complementare dei rami NMOS/PMOS evita che ci sia sempre continuità tra massa e alimentazione, riducendo i consumi."},
+      {d:2, q:"Se una NAND costa 4 transistori e una NOT ne costa 2 (CMOS), quanti servono per una AND (NAND+NOT)?",
+       o:["6","4","8","2"], c:0,
+       e:"La porta AND si realizza con NAND+NOT in cascata → 4+2 = 6 transistori."},
+      {d:2, q:"Cosa indicano rispettivamente fan-in e fan-out di una porta logica?",
+       o:["Fan-in = numero di ingressi; fan-out = numero di ingressi paralleli collegabili all'uscita","Fan-in = tensione di soglia; fan-out = frequenza di clock","Sono sinonimi","Fan-in = numero di transistori; fan-out = numero di porte totali nel circuito"], c:0,
+       e:"Il fan-in è il numero di ingressi di una porta; il fan-out è il numero massimo di ingressi a cui può essere collegata la sua uscita."},
+      {d:3, q:"In una porta tri-state, quando l'uscita si trova in stato di alta impedenza (Z)?",
+       o:["Quando il segnale di abilitazione è 0","Quando il segnale di abilitazione è 1","Sempre, indipendentemente dall'abilitazione","Solo durante il clock negativo"], c:0,
+       e:"Con abilitazione a 1 l'uscita segue il segnale di ingresso; con abilitazione a 0 l'uscita va in alta impedenza (Z)."},
+      {d:4, q:"Nei transistori NMOS, tensione di base alta corrisponde a quale stato, e la sorgente a cosa è collegata?",
+       o:["Conduzione; sorgente collegata alla massa","Interdizione; sorgente collegata all'alimentazione","Conduzione; sorgente collegata all'alimentazione","Interdizione; sorgente collegata alla massa"], c:0,
+       e:"Nell'NMOS: tensione di base alta = conduzione, sorgente collegata alla massa (nel PMOS è l'opposto, sorgente all'alimentazione)."}
+    ]
+  }
+];
+
+let state = {};
+DATA.forEach(c => state[c.id] = new Array(c.questions.length).fill(null));
+
+const catsEl = document.getElementById('cats');
+const navEl = document.getElementById('catnav');
+const scoreTotal = document.getElementById('scoreTotal');
+const trackFill = document.getElementById('trackFill');
+const totalQ = DATA.reduce((a,c)=>a+c.questions.length,0);
+
+function letter(i){ return String.fromCharCode(65+i); }
+
+function render(){
+  catsEl.innerHTML = '';
+  navEl.innerHTML = '';
+
+  DATA.forEach(cat => {
+    const answered = state[cat.id];
+    const correctCount = cat.questions.filter((q,qi)=>answered[qi]===q.c).length;
+
+    const a = document.createElement('a');
+    a.href = '#'+cat.id;
+    a.innerHTML = cat.code + ' <span class="frac">' + correctCount + '/' + cat.questions.length + '</span>';
+    navEl.appendChild(a);
+
+    const section = document.createElement('section');
+    section.className = 'cat';
+    section.id = cat.id;
+
+    const head = document.createElement('div');
+    head.className = 'cat-head';
+    head.innerHTML = `<span class="cat-tag">${cat.code}</span><h2 class="cat-title">${cat.title}</h2>`;
+    section.appendChild(head);
+
+    const meta = document.createElement('p');
+    meta.className = 'cat-meta';
+    meta.textContent = cat.meta;
+    section.appendChild(meta);
+
+    cat.questions.forEach((q, qi) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const qrow = document.createElement('div');
+      qrow.className = 'q-row';
+      qrow.innerHTML = `<span class="q-num">${cat.code}${String(qi+1).padStart(2,'0')}</span><span class="q-text">${q.q}</span>`;
+      card.appendChild(qrow);
+
+      const dtag = document.createElement('span');
+      dtag.className = 'diff-tag';
+      const dinfo = DIFF[q.d];
+      dtag.textContent = dinfo.label;
+      dtag.style.color = `var(${dinfo.varc})`;
+      dtag.style.background = `var(${dinfo.varcd})`;
+      card.appendChild(dtag);
+
+      const opts = document.createElement('div');
+      opts.className = 'options';
+
+      q.o.forEach((optText, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt';
+        btn.innerHTML = `<span class="letter">${letter(oi)}</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => answer(cat.id, qi, oi));
+        opts.appendChild(btn);
+      });
+      card.appendChild(opts);
+
+      const ex = document.createElement('div');
+      ex.className = 'explain';
+      ex.innerHTML = `<b>Spiegazione:</b> ${q.e}`;
+      card.appendChild(ex);
+
+      section.appendChild(card);
+    });
+
+    catsEl.appendChild(section);
+
+    answered.forEach((val, qi) => {
+      if(val !== null) paintCard(cat.id, qi);
+    });
+  });
+
+  let correct = 0;
+  DATA.forEach(c => c.questions.forEach((q,qi) => { if(state[c.id][qi] === q.c) correct++; }));
+  scoreTotal.innerHTML = correct + '<span>/' + totalQ + ' corrette</span>';
+  trackFill.style.width = (correct/totalQ*100) + '%';
+}
+
+function answer(catId, qi, oi){
+  if(state[catId][qi] !== null) return;
+  state[catId][qi] = oi;
+  render();
+}
+
+function paintCard(catId, qi){
+  const cat = DATA.find(c => c.id === catId);
+  const q = cat.questions[qi];
+  const val = state[catId][qi];
+  const section = document.getElementById(catId);
+  const card = section.querySelectorAll('.card')[qi];
+  const opts = card.querySelectorAll('.opt');
+  opts.forEach((btn, oi) => {
+    btn.disabled = true;
+    if(oi === q.c) btn.classList.add('reveal-correct');
+    if(oi === val && val === q.c) btn.classList.add('pick-correct');
+    if(oi === val && val !== q.c) btn.classList.add('pick-wrong');
+  });
+  card.querySelector('.explain').classList.add('show');
+}
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  DATA.forEach(c => state[c.id] = new Array(c.questions.length).fill(null));
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+render();
+</script>
+</body>
+</html>
